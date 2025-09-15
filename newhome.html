@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Krishi Sakhi Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="newhome-style.css">
+</head>
+<body>
+
+  <!-- Top Banner -->
+  <div class="top-banner">
+    <div class="banner-logo">
+      <img src="logo.png" alt="Krishi Sakhi Logo">
+    </div>
+    <div>
+      <div class="banner-title">KRISHI SAKHI</div>
+      <div class="banner-tagline">Empowering Farmers with Smart Solutions</div>
+    </div>
+    <div class="nav-menu">
+      <a href="newhome.html">HOME</a>
+      <a href="/chatbot.html">CHATBOT</a>
+      <a href="/farmer-profile.html">PROFILE</a>
+      <a href="/settings.html">SETTINGS</a>
+      <a href="/aboutus.html">ABOUT US</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <div class="top-section">
+      <!-- Weather Card -->
+      <a href="/weather.html" class="card-link">
+        <div class="card weather-card">
+          <h2>Weather</h2>
+          <div class="icon">☀️</div>
+          <h1>28°C</h1>
+          <div class="weather-details">
+            <span>🌤 Condition: Sunny</span>
+            <span>💧 Humidity: 65%</span>
+            <span>💨 Wind: 12 km/h</span>
+            <span>🌡️ Feels like: 30°C</span>
+            <span>🌅 Sunrise: 06:15 AM</span>
+            <span>🌇 Sunset: 06:45 PM</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Market Prices Card -->
+      <a href="/market.html" class="card-link">
+        <div class="card">
+          <h3>Market Prices (₹/Kg)</h3>
+          <div id="priceChartContainer">
+            <canvas id="marketChart"></canvas>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Buttons Section -->
+    <div class="buttons">
+      <a href="/land-profile.html" class="visual-button"><i class="fas fa-mountain"></i>Land Profile</a>
+
+      <a href="/reminder.html" class="visual-button">
+        <!-- Reminder SVG -->
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="40" height="40">
+          <path d="M32 8c-8 0-16 6-16 16v10l-4 6v4h40v-4l-4-6V24c0-10-8-16-16-16z" fill="white"/>
+          <circle cx="32" cy="24" r="6" fill="black"/>
+          <path d="M32 30v8" stroke="black" stroke-width="2"/>
+          <path d="M20 50c4 2 8 4 12 4s8-2 12-4" stroke="black" stroke-width="2"/>
+        </svg>
+        Reminder
+      </a>
+
+      <a href="/crop-details.html" class="visual-button"><i class="fas fa-seedling"></i>Crop Details</a>
+
+      <a href="/chatbot.html" class="visual-button">
+        <!-- Chatbot SVG -->
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="40" height="40">
+          <rect x="8" y="16" width="48" height="32" rx="16" ry="16" fill="white"/>
+          <circle cx="24" cy="32" r="4" fill="#00bcd4"/>
+          <circle cx="40" cy="32" r="4" fill="#00bcd4"/>
+          <line x1="32" y1="16" x2="32" y2="8" stroke="black" stroke-width="2"/>
+          <rect x="28" y="46" width="8" height="6" rx="2" fill="black"/>
+        </svg>
+        Chatbot
+      </a>
+
+      <a href="/activity-tracker.html" class="visual-button"><i class="fas fa-chart-line"></i>Activity Tracker</a>
+      <a href="/schemes.html" class="visual-button"><i class="fas fa-hand-holding-usd"></i>Schemes</a>
+    </div>
+  </div>
+<script>
+  function fetchMarketData() {
+    const crops = [
+      "Coconut", "Rubber", "Paddy", "Arecanut", "Tapioca",
+      "Pepper", "Cardamom", "Coffee", "Tea", "Cashew Nut"
+    ];
+    return crops.map(crop => ({
+      commodity: crop,
+      modalPrice: Number((Math.random() * 20 + 40).toFixed(2))
+    }));
+  }
+
+  // Generate gradient shades of green
+  function generateGreenGradient(n) {
+    const colors = [];
+    for (let i = 0; i < n; i++) {
+      const lightness = 30 + (i * (40 / (n - 1))); 
+      // goes from 30% → 70% lightness
+      colors.push(`hsl(120, 80%, ${lightness}%)`); 
+      // hue=120 = green, sat=80%
+    }
+    return colors;
+  }
+
+  let priceChart = null;
+
+  function updatePriceChart(data) {
+    const ctx = document.getElementById('marketChart').getContext('2d');
+    const labels = data.map(item => item.commodity);
+    const modalPrices = data.map(item => Number(item.modalPrice));
+
+    // Apply green gradient across bars
+    const barColors = generateGreenGradient(labels.length);
+
+    if (priceChart) {
+      priceChart.data.labels = labels;
+      priceChart.data.datasets[0].data = modalPrices;
+      priceChart.data.datasets[0].backgroundColor = barColors;
+      priceChart.update();
+    } else {
+      priceChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Modal Price (₹/Kg)',
+            data: modalPrices,
+            backgroundColor: barColors,
+            borderColor: "#2d5016",
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+  }
+
+  function refreshChartData() {
+    updatePriceChart(fetchMarketData());
+  }
+
+  refreshChartData();
+  setInterval(refreshChartData, 5000);
+</script>
+
+
+
+</body>
+</html>
